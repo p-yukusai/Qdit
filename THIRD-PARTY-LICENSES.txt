@@ -7,17 +7,8 @@ Direct and transitive dependency packages: 607
 
 PROJECT LICENSE PROPOSAL
 ------------------------
-Qdit is proposed to be licensed under the GNU General Public License,
-version 3 or (at your option) any later version (GPL-3.0-or-later).
-This matches the license already declared in Cargo.toml and the GPLv3
-license shipped with the embedded FFmpeg tools. A copy of the GPLv3 text
-is provided in the LICENSE file.
-
-GPL-3.0-or-later is recommended because Qdit embeds GPLv3 FFmpeg/ffprobe/
-ffplay binaries. Distributing Qdit with those binaries under a more
-permissive or proprietary license would not be compatible with that
-distribution. If a permissive Qdit build is required, ship an LGPL/
-permissive FFmpeg build instead and review the resulting obligations.
+Qdit is licensed under the GNU General Public License,
+version 3 or any later version (GPL-3.0-or-later).
 
 BUNDLED COMPONENTS AND ASSETS
 -----------------------------
