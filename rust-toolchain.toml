@@ -1,0 +1,7 @@
+# Pinned so local builds, the release scripts and CI all use the same compiler.
+# Qdit is edition 2024 and builds on stable Rust; 1.100.0 is the version the
+# release artifacts are produced with.
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

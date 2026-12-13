@@ -1,0 +1,161 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Rustfmt and clippy are advisory: the tree still carries older warnings, so
+  # they must not block a release build.
+  lint:
+    name: lint
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config clang \
+            libfontconfig-dev libfreetype-dev \
+            libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libx11-dev libxcb1-dev libxcb-randr0-dev libxcb-shm0-dev \
+            libxcb-xfixes0-dev libxcb-xkb-dev libxcb-render0-dev \
+            libxcb-shape0-dev libxcb-sync-dev libxcb-composite0-dev \
+            libxcb-damage0-dev libxcb-xinerama0-dev \
+            libssl-dev libvulkan-dev
+
+      - name: Install Rust (pinned by rust-toolchain.toml)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.0
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: lint
+
+      - name: Clippy
+        continue-on-error: true
+        run: cargo clippy --locked --all-targets
+
+      - name: rustfmt
+        continue-on-error: true
+        run: cargo fmt --check
+
+  build:
+    name: release (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: qdit-windows-x64
+          - os: macos-14
+            artifact: qdit-macos
+          - os: ubuntu-22.04
+            artifact: qdit-linux-x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config clang \
+            libfontconfig-dev libfreetype-dev \
+            libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libx11-dev libxcb1-dev libxcb-randr0-dev libxcb-shm0-dev \
+            libxcb-xfixes0-dev libxcb-xkb-dev libxcb-render0-dev \
+            libxcb-shape0-dev libxcb-sync-dev libxcb-composite0-dev \
+            libxcb-damage0-dev libxcb-xinerama0-dev \
+            libssl-dev libvulkan-dev
+
+      # The decoder tests drive FFmpeg itself. Windows builds use the embedded
+      # blobs from assets/ffmpeg/windows, Linux needs the system package (the
+      # tests skip themselves when no FFmpeg is available).
+      - name: Install FFmpeg (Linux test dependency)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install Rust (pinned by rust-toolchain.toml)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.0
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-${{ matrix.os }}
+
+      # The installer step of the script needs Inno Setup 6.
+      - name: Install Inno Setup (Windows installer)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+
+      - name: Build, test and package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/build-release.ps1 -Installer
+
+      - name: Build, test and package (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: bash scripts/build-release.sh --package
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/*-setup-x64.exe
+          if-no-files-found: error
+          compression-level: 0
+
+
+  # Collects the artifacts of every platform and publishes them for a tag.
+  release:
+    name: publish release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true

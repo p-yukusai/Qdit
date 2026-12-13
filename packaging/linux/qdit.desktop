@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Qdit
+GenericName=Video Editor
+Comment=Multi-track video editor with hardware accelerated encoding
+Exec=qdit %F
+Icon=qdit
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+MimeType=application/x-qdit;video/mp4;video/x-matroska;video/quicktime;video/webm;audio/mpeg;audio/wav;image/png;image/jpeg;

@@ -1,0 +1,33 @@
+# Build output
+/target/
+/dist/
+*.pdb
+*.dSYM/
+
+# Local scratch, logs and backups
+/.scratch/
+*.log
+*.bak
+*.tmp
+
+# Local project/media files
+/project.qdit.json
+/ramUsageTest.json
+*.qdit
+*.qdit.json
+/Qdit.zip
+
+# IDE and OS metadata
+.vscode/
+.idea/
+.fleet/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local signer / secret material
+*.pfx
+*.p12
+*.key
+.env
+.env.*

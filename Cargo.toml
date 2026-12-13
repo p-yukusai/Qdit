@@ -1,0 +1,43 @@
+[package]
+name = "qdit"
+version = "0.1.0"
+edition = "2024"
+description = "Qdit - a multi-track video editor with GPUI and hardware-accelerated FFmpeg"
+license = "GPL-3.0-or-later"
+
+[[bin]]
+name = "qdit"
+path = "src/main.rs"
+
+[dependencies]
+gpui = { git = "https://github.com/zed-industries/zed", rev = "356a43efb8fcf49f9c22d81a5df5c47ba9f1f6db" }
+gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "356a43efb8fcf49f9c22d81a5df5c47ba9f1f6db" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rayon = "1.10"
+crossbeam-channel = "0.5"
+parking_lot = "0.12"
+rfd = "0.15"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "tiff", "gif"] }
+num_cpus = "1"
+env_logger = "0.11"
+log = "0.4"
+flate2 = "1"
+lzma-rs = "0.3"
+sysinfo = "0.31"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+# Drop symbols only; runtime behaviour and assets stay lossless.
+strip = "symbols"
