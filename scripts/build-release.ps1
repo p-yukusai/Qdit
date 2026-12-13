@@ -104,6 +104,11 @@ try {
     if (Test-Path $license) {
         Copy-Item $license (Join-Path $dist "FFMPEG-LICENSE.txt") -Force
     }
+    foreach ($legal in @("LICENSE", "THIRD-PARTY-LICENSES.txt")) {
+        if (Test-Path $legal) {
+            Copy-Item $legal (Join-Path $dist (Split-Path $legal -Leaf)) -Force
+        }
+    }
 
     $useInstaller = $Installer
     # The portable zip is always produced: it is what the CI publishes next to
@@ -114,8 +119,10 @@ try {
         $zipPath = Join-Path $dist "qdit-windows-x64.zip"
         if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
         $zipItems = @(Join-Path $dist "qdit.exe")
-        $licensePath = Join-Path $dist "FFMPEG-LICENSE.txt"
-        if (Test-Path $licensePath) { $zipItems += $licensePath }
+        foreach ($legal in @("FFMPEG-LICENSE.txt", "LICENSE", "THIRD-PARTY-LICENSES.txt")) {
+            $legalPath = Join-Path $dist $legal
+            if (Test-Path $legalPath) { $zipItems += $legalPath }
+        }
         Compress-Archive -Path $zipItems -DestinationPath $zipPath -Force
         Write-Host "wrote $zipPath"
     }
