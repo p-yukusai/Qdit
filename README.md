@@ -1,11 +1,8 @@
-<p align="center">
-  <img src="assets/splash.webp" alt="Qdit splash artwork" width="760">
-</p>
 
 <h1 align="center">Qdit</h1>
 
 <p align="center">
-  <strong>A focused, multi-track video editor for people who want to cut fast.</strong>
+  <strong>A somewhat efficient, multi-track video editor for people who want to edit with little effort and very quickly.</strong>
 </p>
 
 <p align="center">
@@ -14,9 +11,10 @@
   <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0--or--later-8fe3f8?style=flat-square">
 </p>
 
+
 Qdit is a local, hardware-accelerated video editor built with Rust, GPUI and
-FFmpeg. It is designed to feel direct: drop media in, arrange it on a timeline,
-animate the important things, and export without a maze of settings.
+FFmpeg. It is designed to be fast to use, drop media in, arrange it on a timeline,
+animate the important things, and export.
 
 <p align="center">
   <img src="assets/screenshots/editor.webp" alt="Qdit editor showing the composition view and multi-track timeline" width="100%">
@@ -37,10 +35,9 @@ The easiest way is to grab the latest release:
 | **macOS** | `qdit-macos.zip` | Contains `Qdit.app`. |
 | **Linux** | `qdit-linux-x86_64.tar.gz` | Extract and run the `qdit` binary. |
 
-Qdit keeps everything on your machine. Media is not uploaded anywhere.
+Qdit doesn't ring to anywhere, check for updates manually.
 
-> **Early software:** Qdit is actively developed. Please keep project backups
-> while you work, and expect rough edges.
+> **Vibed software:** All code was vibed using Deepseek v4.1 flash, all assets except for the icons were made with generative AI (PixAI and Deepseek), this whole project was made because I wanted to make memes without having to open a full video editor like DaVinci Resolve and not have to use something awful like Clipchamp, I feel that what I wanted has been achieved and I wanted to share it so you don't have to waste as many tokens as I did. I'm not responsable for data loss and I probably won't actively maintain.
 
 ---
 
